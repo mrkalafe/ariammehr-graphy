@@ -893,7 +893,7 @@ th {
 <textarea id="quoteText" maxlength="5000" placeholder="متن جمله شاهنشاه..." required=""></textarea>
 </div>
 <div>
-<input aria-label="تاریخ بیان" id="quoteDate" type="date"/>
+<input aria-label="سال انتشار" id="quoteYear" type="number" min="1" max="9999" step="1" inputmode="numeric" placeholder="سال انتشار (مثلاً ۱۹۶۱)"/>
 </div>
 <div>
 <input id="quoteOccasion" maxlength="300" placeholder="مناسبت یا محل بیان" type="text"/>
@@ -924,7 +924,7 @@ th {
 </div>
 <div class="quote-table-wrap">
 <table>
-<thead><tr><th>متن جمله</th><th>تاریخ</th><th>منبع</th><th>وضعیت</th><th>عملیات</th></tr></thead>
+<thead><tr><th>متن جمله</th><th>سال انتشار</th><th>منبع</th><th>وضعیت</th><th>عملیات</th></tr></thead>
 <tbody id="quotesAdminTable"><tr><td colspan="5">در حال دریافت...</td></tr></tbody>
 </table>
 </div>
@@ -2035,7 +2035,9 @@ async function loadRoyalQuotes() {
             ? item.quote_text.slice(0, 180) + "…" : item.quote_text;
 
         const dateCell = document.createElement("td");
-        dateCell.textContent = item.spoken_at || "ثبت نشده";
+        dateCell.textContent = item.spoken_at
+            ? String(item.spoken_at).slice(0, 4)
+            : "ثبت نشده";
 
         const sourceCell = document.createElement("td");
         sourceCell.textContent = item.source || "ثبت نشده";
@@ -2053,7 +2055,9 @@ async function loadRoyalQuotes() {
         edit.addEventListener("click", function() {
             editingQuoteId = item.id;
             document.getElementById("quoteText").value = item.quote_text || "";
-            document.getElementById("quoteDate").value = item.spoken_at || "";
+            document.getElementById("quoteYear").value = item.spoken_at
+                ? String(item.spoken_at).slice(0, 4)
+                : "";
             document.getElementById("quoteOccasion").value = item.occasion || "";
             document.getElementById("quoteSource").value = item.source || "";
             document.getElementById("quoteImage").value = item.image_url || "";
@@ -2098,7 +2102,9 @@ quoteForm.addEventListener("submit", async function(event) {
 
     const payload = {
         quote_text: quoteText,
-        spoken_at: document.getElementById("quoteDate").value || null,
+        spoken_at: document.getElementById("quoteYear").value.trim()
+            ? document.getElementById("quoteYear").value.trim() + "-01-01"
+            : null,
         occasion: document.getElementById("quoteOccasion").value.trim() || null,
         source: document.getElementById("quoteSource").value.trim() || null,
         image_url: document.getElementById("quoteImage").value.trim() || null,
